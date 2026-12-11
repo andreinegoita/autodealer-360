@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoDealer 360 — Showroom, Sales &amp; Test Drive Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">AD</div>
+            <div>
+                <div class="brand-title">AutoDealer 360</div>
+                <div class="brand-sub">Showroom Management</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <button class="nav-btn active" data-tab="inventory">1. Inventar &amp; Dotări</button>
+            <button class="nav-btn" data-tab="customers">2. Clienți</button>
+            <button class="nav-btn" data-tab="advisors">3. Consultanți</button>
+            <button class="nav-btn" data-tab="testdrives">4. Programări Test Drive</button>
+            <button class="nav-btn" data-tab="contracts">5. Contracte &amp; Venituri</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a class="ext-link" href="/swagger-ui.html" target="_blank">Deschide Swagger UI ↗</a>
+            <a class="ext-link secondary" href="/v3/api-docs" target="_blank">OpenAPI JSON ↗</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Inventar Vehicule &amp; Dotări Opționale</h1>
+                <p id="pageSubtitle">Spring Boot REST API + JPA/Hibernate + Validări Custom &amp; Tranzacții Atomice</p>
+            </div>
+            <button class="btn btn-outline" id="refreshAllBtn">↻ Reîncarcă Date</button>
+        </header>
+
+        <!-- Live KPI Strip -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Vehicule Disponibile</span>
+                <strong class="kpi-value" id="kpiAvailable">0</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Vehicule Vândute</span>
+                <strong class="kpi-value accent-green" id="kpiSold">0</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Venit Încasat (PAID)</span>
+                <strong class="kpi-value accent-blue" id="kpiRevenue">0 EUR</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Comisioane Consultanți</span>
+                <strong class="kpi-value accent-amber" id="kpiCommissions">0 EUR</strong>
+            </div>
+        </section>
+
+        <!-- Toast Alert Banner -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- TAB 1: INVENTORY & FEATURES -->
+        <section id="tab-inventory" class="tab-panel active">
+            <div class="toolbar">
+                <input type="text" id="filterKeyword" placeholder="Caută marcă, model sau VIN..." />
+                <select id="filterFuel">
+                    <option value="">Toate combustibilele</option>
+                    <option value="PETROL">PETROL</option>
+                    <option value="DIESEL">DIESEL</option>
+                    <option value="HYBRID">HYBRID</option>
+                    <option value="PLUG_IN_HYBRID">PLUG_IN_HYBRID</option>
+                    <option value="ELECTRIC">ELECTRIC</option>
+                </select>
+                <select id="filterStatus">
+                    <option value="">Toate statusurile</option>
+                    <option value="AVAILABLE">AVAILABLE</option>
+                    <option value="RESERVED">RESERVED</option>
+                    <option value="SOLD">SOLD</option>
+                </select>
+                <input type="number" id="filterMaxPrice" placeholder="Preț max (EUR)" />
+                <button class="btn btn-primary" id="applyCarFiltersBtn">Filtrează (JPQL)</button>
+                <button class="btn btn-outline" id="resetCarFiltersBtn">Reset</button>
+            </div>
+
+            <div class="cars-grid" id="carsGrid"></div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>Adaugă Vehicul Nou (Validare @ValidVin)</h3>
+                    <form id="createCarForm" class="form-grid">
+                        <input name="vin" placeholder="VIN 17 car. (ex: WBA5U9C01LFH12345)" required />
+                        <input name="brand" placeholder="Marcă (ex: BMW)" required />
+                        <input name="model" placeholder="Model (ex: M340i xDrive)" required />
+                        <input name="manufactureYear" type="number" value="2025" placeholder="An fabricație" required />
+                        <input name="mileageKm" type="number" value="5000" placeholder="Kilometraj (km)" required />
+                        <select name="fuelType" required>
+                            <option value="PETROL">PETROL</option>
+                            <option value="DIESEL">DIESEL</option>
+                            <option value="HYBRID">HYBRID</option>
+                            <option value="PLUG_IN_HYBRID">PLUG_IN_HYBRID</option>
+                            <option value="ELECTRIC">ELECTRIC</option>
+                        </select>
+                        <select name="transmission" required>
+                            <option value="AUTOMATIC">AUTOMATIC</option>
+                            <option value="MANUAL">MANUAL</option>
+                        </select>
+                        <input name="horsePower" type="number" value="374" placeholder="Putere (CP)" required />
+                        <input name="price" type="number" step="0.01" value="62500" placeholder="Preț bază (EUR)" required />
+                        <button type="submit" class="btn btn-primary full-width">+ Adaugă Vehicul</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Catalog Dotări Opționale &amp; Asociere N:M</h3>
+                    <form id="createFeatureForm" class="form-grid">
+                        <input name="code" placeholder="Cod (ex: MATRIX_LED)" required />
+                        <input name="name" placeholder="Denumire dotare" required />
+                        <select name="category" required>
+                            <option value="COMFORT">COMFORT</option>
+                            <option value="SAFETY">SAFETY</option>
+                            <option value="TECHNOLOGY">TECHNOLOGY</option>
+                            <option value="PERFORMANCE">PERFORMANCE</option>
+                            <option value="EXTERIOR">EXTERIOR</option>
+                        </select>
+                        <input name="extraPrice" type="number" step="0.01" value="1500" placeholder="Preț extra (EUR)" required />
+                        <button type="submit" class="btn btn-primary full-width">+ Adaugă Dotare</button>
+                    </form>
+
+                    <hr class="divider" />
+                    <h4>Asociază Dotare la un Vehicul</h4>
+                    <form id="assignFeatureForm" class="inline-form">
+                        <select name="carId" id="assignCarSelect" required></select>
+                        <select name="featureId" id="assignFeatureSelect" required></select>
+                        <button type="submit" class="btn btn-accent">Asociază</button>
+                    </form>
+
+                    <div id="featuresList" class="chip-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CUSTOMERS -->
+        <section id="tab-customers" class="tab-panel">
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Lista Clienți</h3>
+                        <div class="inline-form">
+                            <input type="text" id="customerKeyword" placeholder="Caută nume / email..." />
+                            <button class="btn btn-outline" id="searchCustomersBtn">Caută</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr><th>ID</th><th>Nume</th><th>Email</th><th>Telefon</th><th>Permis</th><th>Acțiuni</th></tr>
+                            </thead>
+                            <tbody id="customersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Înregistrează Client Nou (@ValidDriverLicense)</h3>
+                    <form id="createCustomerForm" class="form-grid single-col">
+                        <input name="firstName" placeholder="Prenume (ex: Vlad)" required />
+                        <input name="lastName" placeholder="Nume (ex: Constantinescu)" required />
+                        <input name="email" type="email" placeholder="Email unic (ex: vlad@example.ro)" required />
+                        <input name="phone" placeholder="Telefon (ex: +40745111222)" required />
+                        <input name="driverLicenseNumber" placeholder="Permis (ex: RO-8844221 sau B00123456)" required />
+                        <button type="submit" class="btn btn-primary">+ Înregistrează Client</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SALES ADVISORS -->
+        <section id="tab-advisors" class="tab-panel">
+            <div class="two-col">
+                <div class="card">
+                    <h3>Echipa de Consultanți</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr><th>ID</th><th>Nume</th><th>Cod</th><th>Departament</th><th>Comision</th><th>Status</th><th>Acțiune</th></tr>
+                            </thead>
+                            <tbody id="advisorsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Adaugă Consultant de Vânzări</h3>
+                    <form id="createAdvisorForm" class="form-grid single-col">
+                        <input name="fullName" placeholder="Nume complet (ex: Sorin Vasilescu)" required />
+                        <input name="employeeCode" placeholder="Cod angajat (ex: ADV-050)" required />
+                        <input name="email" type="email" placeholder="Email (ex: sorin@autodealer360.ro)" required />
+                        <select name="department" required>
+                            <option value="NEW_CARS">NEW_CARS</option>
+                            <option value="CERTIFIED_PRE_OWNED">CERTIFIED_PRE_OWNED</option>
+                            <option value="LUXURY">LUXURY</option>
+                            <option value="ELECTRIC">ELECTRIC</option>
+                            <option value="FLEET">FLEET</option>
+                        </select>
+                        <input name="commissionRate" type="number" step="0.1" value="3.5" placeholder="Comision % (0.5 - 15)" required />
+                        <button type="submit" class="btn btn-primary">+ Adaugă Consultant</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: TEST DRIVES -->
+        <section id="tab-testdrives" class="tab-panel">
+            <div class="two-col">
+                <div class="card">
+                    <h3>Programări Test Drive</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr><th>ID</th><th>Client</th><th>Vehicul</th><th>Consultant</th><th>Dată &amp; Durată</th><th>Status</th><th>Acțiuni</th></tr>
+                            </thead>
+                            <tbody id="testDrivesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Programează Test Drive (Detecție Conflict Orar)</h3>
+                    <form id="createTestDriveForm" class="form-grid single-col">
+                        <label>Client<select name="customerId" id="tdCustomerSelect" required></select></label>
+                        <label>Vehicul Disponibil<select name="carListingId" id="tdCarSelect" required></select></label>
+                        <label>Consultant Activ<select name="salesAdvisorId" id="tdAdvisorSelect" required></select></label>
+                        <label>Data și Ora (în viitor)<input name="scheduledAt" id="tdScheduledAt" type="datetime-local" required /></label>
+                        <label>Durată (minute: 15 - 120)<input name="durationMinutes" type="number" value="45" min="15" max="120" required /></label>
+                        <button type="submit" class="btn btn-primary">+ Programează Test Drive</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: SALE CONTRACTS & ANALYTICS -->
+        <section id="tab-contracts" class="tab-panel">
+            <div class="two-col">
+                <div class="card">
+                    <h3>Contracte de Vânzare (Relație 1:1 cu Vehiculul)</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr><th>Nr. Contract</th><th>Vehicul</th><th>Client</th><th>Preț Final</th><th>Comision</th><th>Plată</th><th>Status</th><th>Acțiune</th></tr>
+                            </thead>
+                            <tbody id="contractsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Semnează Contract de Vânzare (Tranzacție Atomică)</h3>
+                    <p class="hint">În aceeași tranzacție: emite contractul 1:1, calculează prețul final + comisionul, marchează mașina <strong>SOLD</strong> și anulează test-drive-urile rămase programate.</p>
+                    <form id="createContractForm" class="form-grid single-col">
+                        <label>Vehicul de vândut<select name="carListingId" id="contractCarSelect" required></select></label>
+                        <label>Client cumpărător<select name="customerId" id="contractCustomerSelect" required></select></label>
+                        <label>Consultant vânzări<select name="salesAdvisorId" id="contractAdvisorSelect" required></select></label>
+                        <label>Discount negociat (EUR, max 25%)<input name="discountAmount" type="number" step="0.01" value="1500" min="0" required /></label>
+                        <label>Metodă plată
+                            <select name="paymentMethod" required>
+                                <option value="LEASING">LEASING</option>
+                                <option value="BANK_TRANSFER">BANK_TRANSFER</option>
+                                <option value="AUTO_LOAN">AUTO_LOAN</option>
+                                <option value="CASH">CASH</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="btn btn-accent">✓ Semnează Contract Vânzare</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

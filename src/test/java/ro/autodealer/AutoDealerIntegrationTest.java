@@ -147,11 +147,16 @@ class AutoDealerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.SOLD").value(1));
 
-        // 12. Verify Swagger / OpenAPI docs endpoint is live
+        // 12. Verify Swagger / OpenAPI docs endpoint and Web GUI are live
         MvcResult apiDocs = mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertThat(apiDocs.getResponse().getContentAsString()).contains("AutoDealer 360");
+
+        MvcResult guiIndex = mockMvc.perform(get("/index.html"))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(guiIndex.getResponse().getContentAsString()).contains("AutoDealer 360");
     }
 
     private long extractId(MvcResult result) throws Exception {

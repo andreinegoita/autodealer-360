@@ -40,7 +40,8 @@
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
 ```
 
-### Swagger UI & Documentation
+### Web Dashboard (GUI), Swagger UI & Documentation
+- **Web GUI Dashboard:** `http://localhost:8080/`
 - **Swagger UI:** `http://localhost:8080/swagger-ui.html`
 - **OpenAPI Spec:** `http://localhost:8080/v3/api-docs` (exported snapshot in `docs/openapi.json`)
 - **Full Project Specification & Use Cases:** `docs/PROJECT_DOCUMENTATION.md` & `docs/PROJECT_DOCUMENTATION.html` (printable to PDF)
