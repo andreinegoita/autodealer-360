@@ -125,6 +125,8 @@ class CarInventoryControllerTest {
                 FeatureCategory.COMFORT, new BigDecimal("1850.00"));
         when(carInventoryService.createFeature(any())).thenReturn(
                 new CarFeatureResponse(1L, "PANORAMIC_ROOF", "Panoramic Roof", FeatureCategory.COMFORT, new BigDecimal("1850.00")));
+        when(carInventoryService.getFeatures(FeatureCategory.COMFORT)).thenReturn(List.of(
+                new CarFeatureResponse(1L, "PANORAMIC_ROOF", "Panoramic Roof", FeatureCategory.COMFORT, new BigDecimal("1850.00"))));
         when(carInventoryService.assignFeatureToCar(1L, 1L)).thenReturn(sampleResponse(1L));
 
         mockMvc.perform(post("/api/features")
@@ -132,6 +134,10 @@ class CarInventoryControllerTest {
                         .content(objectMapper.writeValueAsString(featReq)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.code").value("PANORAMIC_ROOF"));
+
+        mockMvc.perform(get("/api/features").param("category", "COMFORT"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].code").value("PANORAMIC_ROOF"));
 
         mockMvc.perform(post("/api/cars/1/features/1"))
                 .andExpect(status().isOk())

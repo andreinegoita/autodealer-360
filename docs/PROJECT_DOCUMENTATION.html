@@ -27,7 +27,7 @@
   <div class="meta">
     <strong>Disciplina:</strong> Programare Web cu Java<br/>
     <strong>Stack Tehnologic:</strong> Java 17/21, Spring Boot 3.4.5, Spring Web MVC, Spring Data JPA (Hibernate), Spring AOP, Jakarta Validation, PostgreSQL, H2, OpenAPI 3 / Swagger UI, JUnit 5 &amp; Mockito.<br/>
-    <strong>Teste Automate:</strong> <span class="badge">58 Teste Rulate / 58 Trecute (100%)</span>
+    <strong>Teste Automate:</strong> <span class="badge">59 Teste Rulate / 59 Trecute (100%)</span>
   </div>
 
   <h2>1. Prezentarea Sistemului</h2>
@@ -90,14 +90,29 @@
     </li>
   </ul>
 
-  <h2>6. Documentare API, Rulare și Testare</h2>
+  <h2>6. Referință Completă REST API (27 Endpoint-uri)</h2>
+  <table>
+    <thead><tr><th>Modul MVP</th><th>Metodă</th><th>Endpoint</th><th>Descriere</th></tr></thead>
+    <tbody>
+      <tr><td><strong>F1: Inventar &amp; Dotări</strong></td><td><code>POST / GET / PUT / DELETE</code></td><td><code>/api/cars</code>, <code>/api/cars/{id}</code></td><td>CRUD vehicule + filtrare multi-criteriu JPQL</td></tr>
+      <tr><td></td><td><code>POST / GET</code></td><td><code>/api/features</code>, <code>/api/cars/{carId}/features/{featureId}</code></td><td>Catalog dotări și asociere Many-to-Many</td></tr>
+      <tr><td></td><td><code>GET</code></td><td><code>/api/cars/stats/by-status</code></td><td>Statistici inventar pe status (Native SQL)</td></tr>
+      <tr><td><strong>F2: Clienți</strong></td><td><code>POST / GET / PUT / DELETE</code></td><td><code>/api/customers</code>, <code>/api/customers/{id}</code></td><td>CRUD clienți, căutare JPQL, validare <code>@ValidDriverLicense</code></td></tr>
+      <tr><td><strong>F3: Consultanți</strong></td><td><code>POST / GET / PUT / PATCH</code></td><td><code>/api/advisors</code>, <code>/api/advisors/{id}/deactivate</code></td><td>CRUD consultanți &amp; dezactivare <code>@Modifying</code></td></tr>
+      <tr><td><strong>F4: Test Drive</strong></td><td><code>POST / GET / PATCH</code></td><td><code>/api/test-drives</code>, <code>/{id}/complete</code>, <code>/{id}/cancel</code></td><td>Programare cu detecție conflict orar, feedback, anulare</td></tr>
+      <tr><td><strong>F5: Contracte &amp; Analiză</strong></td><td><code>POST / GET / PATCH</code></td><td><code>/api/contracts</code>, <code>/car/{carId}</code>, <code>/{id}/pay</code>, <code>/analytics/revenue</code></td><td>Tranzacție atomică vânzare <code>1:1</code>, confirmare plată, venituri Native SQL</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7. Interfață Web (GUI), Swagger UI, Rulare și Testare</h2>
   <ul>
+    <li><strong>Web GUI (DMS Showroom):</strong> <code>http://localhost:8080/</code> (conectat live la toate cele 5 module REST API)</li>
     <li><strong>Swagger UI:</strong> <code>http://localhost:8080/swagger-ui.html</code></li>
     <li><strong>Export OpenAPI 3 JSON:</strong> <code>docs/openapi.json</code> (generat din <code>/v3/api-docs</code>)</li>
     <li><strong>Colecție Postman:</strong> <code>postman/AutoDealer_360.postman_collection.json</code></li>
-    <li><strong>Rulare PostgreSQL:</strong> creați baza de date <code>autodealer_db</code>, setați <code>DB_USERNAME</code> și <code>DB_PASSWORD</code>, apoi rulați <code>.\mvnw.cmd spring-boot:run</code>.</li>
+    <li><strong>Rulare PostgreSQL:</strong> creați baza de date <code>autodealer_db</code>, setați variabilele <code>DB_USERNAME</code> și <code>DB_PASSWORD</code>, apoi rulați <code>.\mvnw.cmd spring-boot:run</code>.</li>
     <li><strong>Rulare Demo rapid (H2):</strong> <code>.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"</code></li>
-    <li><strong>Rulare Teste Unitare &amp; Integrare:</strong> <code>.\mvnw.cmd clean test</code> (58 teste trecute).</li>
+    <li><strong>Rulare Teste Unitare &amp; Integrare:</strong> <code>.\mvnw.cmd clean test</code> (59 teste trecute, 100% succes).</li>
   </ul>
 </body>
 </html>

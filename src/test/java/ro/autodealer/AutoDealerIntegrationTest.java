@@ -106,6 +106,22 @@ class AutoDealerIntegrationTest {
                         .content(objectMapper.writeValueAsString(overlappingReq)))
                 .andExpect(status().isConflict());
 
+        // 7b. Verify invalid discount (>25%) triggers conflict and leaves car AVAILABLE & test drive SCHEDULED
+        SaleContractRequest invalidDiscountContract = new SaleContractRequest(
+                carId, customerId, advisorId, new BigDecimal("20000.00"), PaymentMethod.CASH);
+        mockMvc.perform(post("/api/contracts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidDiscountContract)))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/cars/{id}", carId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("AVAILABLE"));
+
+        mockMvc.perform(get("/api/test-drives/{id}", testDriveId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SCHEDULED"));
+
         // 8. Sign sale contract (atomic: creates 1:1 contract, marks car SOLD, cancels pending test drive!)
         SaleContractRequest contractReq = new SaleContractRequest(
                 carId, customerId, advisorId, new BigDecimal("2000.00"), PaymentMethod.BANK_TRANSFER);

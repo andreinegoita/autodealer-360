@@ -18,7 +18,7 @@
 - **Spring Boot 3.4.5** (Web MVC, Data JPA / Hibernate, Bean Validation, Spring AOP)
 - **PostgreSQL** (primary database) & **H2** (automated tests + optional instant demo profile)
 - **SpringDoc OpenAPI 3 / Swagger UI** (`/swagger-ui.html`, `/v3/api-docs`)
-- **JUnit 5, Mockito, MockMvc** (58 passing tests across services, controllers, validators, and end-to-end integration)
+- **JUnit 5, Mockito, MockMvc** (59 passing tests across services, controllers, validators, and end-to-end integration)
 
 ## Quick Start
 

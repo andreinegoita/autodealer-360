@@ -154,6 +154,19 @@ class CarInventoryServiceTest {
     }
 
     @Test
+    void getFeatures_shouldFilterByCategoryWhenProvided() {
+        CarFeature feature = new CarFeature("PANORAMIC_ROOF", "Panoramic Roof",
+                FeatureCategory.COMFORT, new BigDecimal("1850.00"));
+        feature.setId(5L);
+        when(carFeatureRepository.findByCategory(FeatureCategory.COMFORT)).thenReturn(List.of(feature));
+
+        List<CarFeatureResponse> results = carInventoryService.getFeatures(FeatureCategory.COMFORT);
+
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).category()).isEqualTo(FeatureCategory.COMFORT);
+    }
+
+    @Test
     void assignFeatureToCar_shouldAttachFeatureAndUpdateConfiguredPrice() {
         CarListing car = sampleCarEntity(1L, CarStatus.AVAILABLE);
         CarFeature feature = new CarFeature("PANORAMIC_ROOF", "Panoramic Roof",
