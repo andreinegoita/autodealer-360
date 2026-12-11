@@ -1,0 +1,103 @@
+### AutoDealer 360 - IntelliJ HTTP Client Requests
+@baseUrl = http://localhost:8080
+
+### 1. Create Optional Feature
+POST {{baseUrl}}/api/features
+Content-Type: application/json
+
+{
+  "code": "PANORAMIC_ROOF",
+  "name": "Panoramic Glass Sunroof",
+  "category": "COMFORT",
+  "extraPrice": 1850.00
+}
+
+### 2. Add Vehicle to Showroom Inventory
+POST {{baseUrl}}/api/cars
+Content-Type: application/json
+
+{
+  "vin": "WBA3A5C55DF358219",
+  "brand": "BMW",
+  "model": "330e xDrive",
+  "manufactureYear": 2024,
+  "mileageKm": 12500,
+  "fuelType": "PLUG_IN_HYBRID",
+  "transmission": "AUTOMATIC",
+  "horsePower": 292,
+  "price": 48500.00
+}
+
+### 3. Assign Feature (id=1) to Car (id=1)
+POST {{baseUrl}}/api/cars/1/features/1
+
+### 4. Search Available Cars (JPQL Multi-Filter)
+GET {{baseUrl}}/api/cars?brand=BMW&status=AVAILABLE&minPrice=30000&maxPrice=70000
+
+### 5. Register Customer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "Andrei",
+  "lastName": "Popescu",
+  "email": "andrei.popescu@example.ro",
+  "phone": "+40722123456",
+  "driverLicenseNumber": "RO-1234567"
+}
+
+### 6. Add Sales Advisor
+POST {{baseUrl}}/api/advisors
+Content-Type: application/json
+
+{
+  "fullName": "Mihai Ionescu",
+  "employeeCode": "ADV-001",
+  "email": "mihai.ionescu@autodealer360.ro",
+  "department": "LUXURY",
+  "commissionRate": 3.50
+}
+
+### 7. Schedule Test Drive
+POST {{baseUrl}}/api/test-drives
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "carListingId": 1,
+  "salesAdvisorId": 1,
+  "scheduledAt": "2027-04-15T14:00:00",
+  "durationMinutes": 45
+}
+
+### 8. Complete Test Drive
+PATCH {{baseUrl}}/api/test-drives/1/complete
+Content-Type: application/json
+
+{
+  "feedbackNotes": "Smooth ride, excellent hybrid response. Interested in leasing."
+}
+
+### 9. Sign Sale Contract (Atomic Transaction)
+POST {{baseUrl}}/api/contracts
+Content-Type: application/json
+
+{
+  "carListingId": 1,
+  "customerId": 1,
+  "salesAdvisorId": 1,
+  "discountAmount": 1500.00,
+  "paymentMethod": "LEASING"
+}
+
+### 10. Confirm Contract Payment
+PATCH {{baseUrl}}/api/contracts/1/pay
+
+### 11. Inventory Stats (Native SQL)
+GET {{baseUrl}}/api/cars/stats/by-status
+
+### 12. Financial Analytics (Native SQL)
+GET {{baseUrl}}/api/contracts/analytics/revenue
+
+### 13. OpenAPI JSON Specification
+GET {{baseUrl}}/v3/api-docs

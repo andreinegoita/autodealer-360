@@ -1,0 +1,442 @@
+{
+  "info": {
+    "name": "AutoDealer 360 - Showroom, Sales & Test Drive API",
+    "description": "Complete Postman collection for AutoDealer 360 Spring Boot REST API. Run requests sequentially (or with Collection Runner) to demonstrate all 5 MVP features, custom validations, conflict detection, atomic transactions, and Native SQL analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "featureId", "value": "1" },
+    { "key": "carId", "value": "1" },
+    { "key": "customerId", "value": "1" },
+    { "key": "advisorId", "value": "1" },
+    { "key": "testDriveId", "value": "1" },
+    { "key": "contractId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Car Inventory & Features (MVP Feature 1)",
+      "item": [
+        {
+          "name": "Create Optional Feature (Panoramic Roof)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('featureId', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"HEAD_UP_DISPLAY\",\n  \"name\": \"Augmented Reality Head-Up Display\",\n  \"category\": \"TECHNOLOGY\",\n  \"extraPrice\": 1650.00\n}"
+            },
+            "url": "{{baseUrl}}/api/features"
+          }
+        },
+        {
+          "name": "List All Features",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/features"
+          }
+        },
+        {
+          "name": "Add Vehicle to Inventory (BMW M340i)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('carId', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vin\": \"WBA5U9C01LFH12345\",\n  \"brand\": \"BMW\",\n  \"model\": \"M340i xDrive\",\n  \"manufactureYear\": 2025,\n  \"mileageKm\": 4200,\n  \"fuelType\": \"HYBRID\",\n  \"transmission\": \"AUTOMATIC\",\n  \"horsePower\": 374,\n  \"price\": 64900.00\n}"
+            },
+            "url": "{{baseUrl}}/api/cars"
+          }
+        },
+        {
+          "name": "Assign Optional Feature to Vehicle (Many-to-Many)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/cars/{{carId}}/features/{{featureId}}"
+          }
+        },
+        {
+          "name": "Search Vehicles (Multi-Filter JPQL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cars?brand=BMW&status=AVAILABLE&minPrice=30000&maxPrice=90000"
+          }
+        },
+        {
+          "name": "Get Vehicle Details by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cars/{{carId}}"
+          }
+        },
+        {
+          "name": "Update Vehicle Mileage & Price",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vin\": \"WBA5U9C01LFH12345\",\n  \"brand\": \"BMW\",\n  \"model\": \"M340i xDrive\",\n  \"manufactureYear\": 2025,\n  \"mileageKm\": 4500,\n  \"fuelType\": \"HYBRID\",\n  \"transmission\": \"AUTOMATIC\",\n  \"horsePower\": 374,\n  \"price\": 63900.00\n}"
+            },
+            "url": "{{baseUrl}}/api/cars/{{carId}}"
+          }
+        },
+        {
+          "name": "Inventory Stats by Status (Native SQL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cars/stats/by-status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Customers (MVP Feature 2)",
+      "item": [
+        {
+          "name": "Register New Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('customerId', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Vlad\",\n  \"lastName\": \"Constantinescu\",\n  \"email\": \"vlad.constantinescu@example.ro\",\n  \"phone\": \"+40745999888\",\n  \"driverLicenseNumber\": \"RO-8844221\"\n}"
+            },
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Search Customers by Keyword (JPQL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?keyword=vlad"
+          }
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/{{customerId}}"
+          }
+        },
+        {
+          "name": "Update Customer Contact",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Vlad\",\n  \"lastName\": \"Constantinescu\",\n  \"email\": \"vlad.constantinescu@example.ro\",\n  \"phone\": \"+40745000111\",\n  \"driverLicenseNumber\": \"RO-8844221\"\n}"
+            },
+            "url": "{{baseUrl}}/api/customers/{{customerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Sales Advisors (MVP Feature 3)",
+      "item": [
+        {
+          "name": "Add Sales Advisor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('advisorId', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sorin Vasilescu\",\n  \"employeeCode\": \"ADV-050\",\n  \"email\": \"sorin.vasilescu@autodealer360.ro\",\n  \"department\": \"LUXURY\",\n  \"commissionRate\": 3.50\n}"
+            },
+            "url": "{{baseUrl}}/api/advisors"
+          }
+        },
+        {
+          "name": "List Active Luxury Advisors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/advisors?department=LUXURY&active=true"
+          }
+        },
+        {
+          "name": "Get Advisor by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/advisors/{{advisorId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Test Drives (MVP Feature 4)",
+      "item": [
+        {
+          "name": "Schedule Test Drive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('testDriveId', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"carListingId\": {{carId}},\n  \"salesAdvisorId\": {{advisorId}},\n  \"scheduledAt\": \"2027-05-20T14:00:00\",\n  \"durationMinutes\": 60\n}"
+            },
+            "url": "{{baseUrl}}/api/test-drives"
+          }
+        },
+        {
+          "name": "Attempt Overlapping Test Drive (Expect 409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Overlap rejected with 409 Conflict', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"carListingId\": {{carId}},\n  \"salesAdvisorId\": {{advisorId}},\n  \"scheduledAt\": \"2027-05-20T14:30:00\",\n  \"durationMinutes\": 30\n}"
+            },
+            "url": "{{baseUrl}}/api/test-drives"
+          }
+        },
+        {
+          "name": "List Scheduled Test Drives",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/test-drives?status=SCHEDULED"
+          }
+        },
+        {
+          "name": "Complete Test Drive with Feedback",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"feedbackNotes\": \"Impressive dynamics and HUD visibility. Customer ready to sign leasing contract.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/test-drives/{{testDriveId}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Sale Contracts & Analytics (MVP Feature 5)",
+      "item": [
+        {
+          "name": "Sign Sale Contract (Atomic Transaction)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Contract created with 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('contractId', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carListingId\": {{carId}},\n  \"customerId\": {{customerId}},\n  \"salesAdvisorId\": {{advisorId}},\n  \"discountAmount\": 2000.00,\n  \"paymentMethod\": \"LEASING\"\n}"
+            },
+            "url": "{{baseUrl}}/api/contracts"
+          }
+        },
+        {
+          "name": "Verify Vehicle Marked SOLD",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cars/{{carId}}"
+          }
+        },
+        {
+          "name": "Get Contract by Car ID (1:1 Relation)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/contracts/car/{{carId}}"
+          }
+        },
+        {
+          "name": "Confirm Contract Payment (SIGNED -> PAID)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/contracts/{{contractId}}/pay"
+          }
+        },
+        {
+          "name": "Revenue & Commission Analytics (Native SQL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/contracts/analytics/revenue"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Validation & Error Handling Demos",
+      "item": [
+        {
+          "name": "Custom @ValidVin Error (Expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid VIN rejected with 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vin\": \"INVALID-VIN-IOQ\",\n  \"brand\": \"Audi\",\n  \"model\": \"RS6\",\n  \"manufactureYear\": 2024,\n  \"mileageKm\": 1000,\n  \"fuelType\": \"PETROL\",\n  \"transmission\": \"AUTOMATIC\",\n  \"horsePower\": 630,\n  \"price\": 135000.00\n}"
+            },
+            "url": "{{baseUrl}}/api/cars"
+          }
+        },
+        {
+          "name": "Custom @ValidDriverLicense Error (Expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid driver license rejected with 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ion\",\n  \"lastName\": \"Test\",\n  \"email\": \"ion.test@example.ro\",\n  \"phone\": \"+40711222333\",\n  \"driverLicenseNumber\": \"12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Double Sale Prevention (Expect 409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Selling an already sold car returns 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carListingId\": {{carId}},\n  \"customerId\": {{customerId}},\n  \"salesAdvisorId\": {{advisorId}},\n  \"discountAmount\": 500.00,\n  \"paymentMethod\": \"CASH\"\n}"
+            },
+            "url": "{{baseUrl}}/api/contracts"
+          }
+        },
+        {
+          "name": "Resource Not Found (Expect 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing ID returns 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cars/99999"
+          }
+        }
+      ]
+    }
+  ]
+}

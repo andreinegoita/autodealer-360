@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <title>AutoDealer 360 — Documentație Proiect (Programare Web cu Java)</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; max-width: 960px; margin: 32px auto; padding: 0 24px; line-height: 1.55; }
+    h1 { color: #0f172a; border-bottom: 3px solid #2563eb; padding-bottom: 10px; }
+    h2 { color: #1e3a8a; margin-top: 28px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+    h3 { color: #1e40af; margin-top: 18px; }
+    table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #eff6ff; color: #1e3a8a; }
+    code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+    .meta { background: #f8fafc; border-left: 4px solid #2563eb; padding: 12px 16px; margin-bottom: 20px; }
+    .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    @media print { body { margin: 12px; max-width: none; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="text-align:right; margin-bottom:12px;">
+    <button onclick="window.print()" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;">Salvează / Printează PDF</button>
+  </div>
+
+  <h1>AutoDealer 360 — Sistem de Management Showroom, Vânzări Auto &amp; Test Drive</h1>
+  <div class="meta">
+    <strong>Disciplina:</strong> Programare Web cu Java<br/>
+    <strong>Stack Tehnologic:</strong> Java 17/21, Spring Boot 3.4.5, Spring Web MVC, Spring Data JPA (Hibernate), Spring AOP, Jakarta Validation, PostgreSQL, H2, OpenAPI 3 / Swagger UI, JUnit 5 &amp; Mockito.<br/>
+    <strong>Teste Automate:</strong> <span class="badge">58 Teste Rulate / 58 Trecute (100%)</span>
+  </div>
+
+  <h2>1. Prezentarea Sistemului</h2>
+  <p><strong>AutoDealer 360</strong> este o aplicație REST API dezvoltată cu Spring Boot pentru digitalizarea activității unui showroom auto (dealership). Platforma acoperă gestiunea inventarului de vehicule noi și rulate împreună cu dotările opționale, evidența clienților și consultanților de vânzări, programarea test-drive-urilor cu detecție automată a conflictelor de orar, precum și semnarea contractelor de vânzare într-o tranzacție atomică cu raportare financiară.</p>
+
+  <h2>2. Cerințe de Business (10 Business Requirements)</h2>
+  <table>
+    <thead><tr><th>Cod</th><th>Descriere Cerință</th></tr></thead>
+    <tbody>
+      <tr><td><strong>BR-01</strong></td><td>Înregistrarea, actualizarea, căutarea și ștergerea vehiculelor din inventar (<code>CarListing</code>), identificate unic prin seria de șasiu (VIN).</td></tr>
+      <tr><td><strong>BR-02</strong></td><td>Administrarea catalogului de dotări opționale (<code>CarFeature</code>) și asocierea <code>N:M</code> cu vehiculele, incluzând prețul dotărilor în evaluarea totală.</td></tr>
+      <tr><td><strong>BR-03</strong></td><td>Filtrare multi-criteriu a inventarului după marcă, combustibil, status, interval de preț și cuvânt cheie prin JPQL.</td></tr>
+      <tr><td><strong>BR-04</strong></td><td>Gestiunea clienților (<code>Customer</code>) cu adresă de e-mail unică și număr de permis de conducere validat custom.</td></tr>
+      <tr><td><strong>BR-05</strong></td><td>Gestiunea echipei de consultanți de vânzări (<code>SalesAdvisor</code>), organizați pe departamente, cu rată de comision și dezactivare controlată.</td></tr>
+      <tr><td><strong>BR-06</strong></td><td>Programarea ședințelor de test-drive (<code>TestDrive</code>) cu validarea disponibilității vehiculului/consultantului și detecție automată de suprapuneri de orar.</td></tr>
+      <tr><td><strong>BR-07</strong></td><td>Finalizarea test-drive-urilor cu înregistrarea feedback-ului clientului și anularea programărilor viitoare.</td></tr>
+      <tr><td><strong>BR-08</strong></td><td>Semnarea contractelor de vânzare (<code>SaleContract</code>, relație <code>1:1</code> cu vehiculul) într-o tranzacție atomică: calcul preț final &amp; comision, marcare vehicul <code>SOLD</code> și anulare automată a test-drive-urilor rămase programate.</td></tr>
+      <tr><td><strong>BR-09</strong></td><td>Confirmarea plății contractelor (<code>SIGNED → PAID</code>) și generarea de statistici agregate (inventar pe status, venit total, total comisioane) cu Native SQL.</td></tr>
+      <tr><td><strong>BR-10</strong></td><td>Validare riguroasă POJO/DTO (inclusiv adnotări custom <code>@ValidVin</code> și <code>@ValidDriverLicense</code>), tratare globală a excepțiilor (<code>@RestControllerAdvice</code>), audit AOP și documentație Swagger/OpenAPI.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Funcționalități MVP (5 Main Features — 1 Service Bean / Feature)</h2>
+  <ol>
+    <li><strong>Inventar Vehicule &amp; Dotări Opționale (<code>CarInventoryService</code>):</strong> CRUD vehicule, catalog dotări, asociere <code>N:M</code>, căutare avansată JPQL, statistici Native SQL.</li>
+    <li><strong>Gestiunea Clienților (<code>CustomerService</code>):</strong> CRUD clienți, căutare JPQL, validare custom permis conducere, protecție integritate la ștergere.</li>
+    <li><strong>Gestiunea Consultanților (<code>SalesAdvisorService</code>):</strong> CRUD consultanți, filtrare după departament/status activ, dezactivare prin JPQL <code>@Modifying</code>.</li>
+    <li><strong>Programări Test Drive (<code>TestDriveService</code>):</strong> Programare cu detecție conflict de orar (vehicul + consultant), completare cu feedback, anulare <code>@Modifying</code>.</li>
+    <li><strong>Contracte de Vânzare &amp; Analiză Financiară (<code>SaleContractService</code>):</strong> Tranzacție atomică multi-write, strategie de preț <code>PricingStrategy</code> (<code>@Primary</code>), confirmare plată și raport venituri/comisioane Native SQL.</li>
+  </ol>
+
+  <h2>4. Cazuri de Utilizare Principale (Use Cases)</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Use Case</th><th>Flux Principal</th><th>Excepții / Reguli</th></tr></thead>
+    <tbody>
+      <tr><td><strong>UC-01</strong></td><td>Adăugare vehicul și atașare dotări</td><td><code>POST /api/features</code> → <code>POST /api/cars</code> → <code>POST /api/cars/{carId}/features/{featureId}</code></td><td><code>400</code> VIN invalid (<code>@ValidVin</code>); <code>409</code> VIN duplicat; <code>404</code> ID inexistent.</td></tr>
+      <tr><td><strong>UC-02</strong></td><td>Căutare multi-filtru inventar</td><td><code>GET /api/cars?brand=BMW&amp;fuelType=HYBRID&amp;status=AVAILABLE&amp;minPrice=30000&amp;maxPrice=80000</code></td><td><code>409</code> dacă <code>minPrice &gt; maxPrice</code>.</td></tr>
+      <tr><td><strong>UC-03</strong></td><td>Înregistrare client</td><td><code>POST /api/customers</code> validează e-mailul, telefonul și permisul (<code>@ValidDriverLicense</code>).</td><td><code>400</code> format invalid; <code>409</code> e-mail/permis duplicat.</td></tr>
+      <tr><td><strong>UC-04</strong></td><td>Dezactivare consultant</td><td><code>PATCH /api/advisors/{id}/deactivate</code> rulează <code>@Modifying</code> JPQL.</td><td><code>409</code> dacă este deja inactiv.</td></tr>
+      <tr><td><strong>UC-05</strong></td><td>Programare test-drive</td><td><code>POST /api/test-drives</code> verifică disponibilitatea și absența suprapunerilor în fereastra de timp.</td><td><code>400</code> dată în trecut; <code>409</code> vehicul indisponibil, consultant inactiv sau suprapunere orar.</td></tr>
+      <tr><td><strong>UC-06</strong></td><td>Finalizare test-drive</td><td><code>PATCH /api/test-drives/{id}/complete</code> salvează feedback-ul și trece în <code>COMPLETED</code>.</td><td><code>409</code> dacă nu este în stare <code>SCHEDULED</code>.</td></tr>
+      <tr><td><strong>UC-07</strong></td><td>Semnare contract vânzare (Atomic)</td><td><code>POST /api/contracts</code> calculează preț &amp; comision, salvează <code>SaleContract</code> (<code>1:1</code>), marchează mașina <code>SOLD</code>, anulează test-drive-urile rămase.</td><td><code>409</code> dacă mașina e deja vândută sau discount &gt; 25% (ROLLBACK).</td></tr>
+      <tr><td><strong>UC-08</strong></td><td>Confirmare plată &amp; Analiză Venituri</td><td><code>PATCH /api/contracts/{id}/pay</code> → <code>GET /api/contracts/analytics/revenue</code>.</td><td><code>409</code> dacă contractul este deja plătit sau anulat.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Modelul de Date (6 Entități &amp; 7 Relații JPA)</h2>
+  <ul>
+    <li><strong>Entități:</strong> <code>Customer</code>, <code>SalesAdvisor</code>, <code>CarListing</code>, <code>CarFeature</code>, <code>TestDrive</code>, <code>SaleContract</code> (fiecare cu propriul <code>JpaRepository</code>).</li>
+    <li><strong>Relații:</strong>
+      <ol>
+        <li><code>CarListing (N) ↔ (M) CarFeature</code> — <code>@ManyToMany</code> (tabela <code>car_listing_features</code>)</li>
+        <li><code>CarListing (1) ↔ (1) SaleContract</code> — <code>@OneToOne</code> (FK unic <code>car_listing_id</code>)</li>
+        <li><code>Customer (1) ↔ (N) TestDrive</code> — <code>@OneToMany / @ManyToOne</code></li>
+        <li><code>CarListing (1) ↔ (N) TestDrive</code> — <code>@OneToMany / @ManyToOne</code></li>
+        <li><code>SalesAdvisor (1) ↔ (N) TestDrive</code> — <code>@OneToMany / @ManyToOne</code></li>
+        <li><code>Customer (1) ↔ (N) SaleContract</code> — <code>@OneToMany / @ManyToOne</code></li>
+        <li><code>SalesAdvisor (1) ↔ (N) SaleContract</code> — <code>@OneToMany / @ManyToOne</code></li>
+      </ol>
+    </li>
+  </ul>
+
+  <h2>6. Documentare API, Rulare și Testare</h2>
+  <ul>
+    <li><strong>Swagger UI:</strong> <code>http://localhost:8080/swagger-ui.html</code></li>
+    <li><strong>Export OpenAPI 3 JSON:</strong> <code>docs/openapi.json</code> (generat din <code>/v3/api-docs</code>)</li>
+    <li><strong>Colecție Postman:</strong> <code>postman/AutoDealer_360.postman_collection.json</code></li>
+    <li><strong>Rulare PostgreSQL:</strong> creați baza de date <code>autodealer_db</code>, setați <code>DB_USERNAME</code> și <code>DB_PASSWORD</code>, apoi rulați <code>.\mvnw.cmd spring-boot:run</code>.</li>
+    <li><strong>Rulare Demo rapid (H2):</strong> <code>.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"</code></li>
+    <li><strong>Rulare Teste Unitare &amp; Integrare:</strong> <code>.\mvnw.cmd clean test</code> (58 teste trecute).</li>
+  </ul>
+</body>
+</html>
