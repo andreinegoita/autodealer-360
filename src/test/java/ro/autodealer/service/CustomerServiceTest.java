@@ -12,6 +12,7 @@ import ro.autodealer.exception.ResourceNotFoundException;
 import ro.autodealer.model.Customer;
 import ro.autodealer.repository.CustomerRepository;
 import ro.autodealer.repository.SaleContractRepository;
+import ro.autodealer.repository.TestDriveRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +31,9 @@ class CustomerServiceTest {
 
     @Mock
     private SaleContractRepository saleContractRepository;
+
+    @Mock
+    private TestDriveRepository testDriveRepository;
 
     @InjectMocks
     private CustomerService customerService;
@@ -113,11 +117,25 @@ class CustomerServiceTest {
     }
 
     @Test
-    void deleteCustomer_shouldDeleteWhenNoContracts() {
+    void deleteCustomer_shouldRejectWhenCustomerHasTestDrives() {
         Customer existing = new Customer("Andrei", "Popescu", "andrei@example.ro", "+40722111222", "RO-1234567");
         existing.setId(1L);
         when(customerRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(saleContractRepository.existsByCustomerId(1L)).thenReturn(false);
+        when(testDriveRepository.existsByCustomerId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> customerService.deleteCustomer(1L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("test drive");
+    }
+
+    @Test
+    void deleteCustomer_shouldDeleteWhenNoContractsOrTestDrives() {
+        Customer existing = new Customer("Andrei", "Popescu", "andrei@example.ro", "+40722111222", "RO-1234567");
+        existing.setId(1L);
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(saleContractRepository.existsByCustomerId(1L)).thenReturn(false);
+        when(testDriveRepository.existsByCustomerId(1L)).thenReturn(false);
 
         customerService.deleteCustomer(1L);
 

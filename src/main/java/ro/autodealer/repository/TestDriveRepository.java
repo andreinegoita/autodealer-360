@@ -18,6 +18,8 @@ public interface TestDriveRepository extends JpaRepository<TestDrive, Long> {
 
     List<TestDrive> findByCustomerId(Long customerId);
 
+    boolean existsByCustomerId(Long customerId);
+
     List<TestDrive> findByCarListingId(Long carListingId);
 
     @Query("""

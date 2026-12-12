@@ -241,9 +241,9 @@ erDiagram
 
 | Laborator | Concepte implementate în AutoDealer 360 |
 |---|---|
-| **Lab 1 — Spring Core (IoC & DI)** | Constructor Injection în toate serviciile și controllerele; interfața `PricingStrategy` cu două implementări (`StandardPricingStrategy` marcat `@Primary` și `VipPricingStrategy` disponibil prin `@Qualifier`); configurare `@Bean` în `OpenApiConfig`. |
+| **Lab 1 — Spring Core (IoC & DI)** | Constructor Injection în toate serviciile și controllerele; interfața `PricingStrategy` cu două implementări (`StandardPricingStrategy` marcat `@Primary` și `FleetPricingStrategy` înregistrat ca `@Component("fleetPricingStrategy")`); configurare `@Bean` în `OpenApiConfig`. |
 | **Lab 2 — Bean Scopes & Spring AOP** | `ServiceAuditAspect` (`@Aspect`, `@Around` pe `ro.autodealer.service..*`) pentru logarea duratei de execuție și auditarea apelurilor/erorilor din stratul de business. |
-| **Lab 3–5 — Spring Web MVC & REST** | 5 controllere `@RestController` cu 27 endpoint-uri REST (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), DTO-uri separate pentru Request/Response, statusuri HTTP semantice (`200`, `201`, `204`, `400`, `404`, `409`). |
+| **Lab 3–5 — Spring Web MVC & REST** | 5 controllere `@RestController` cu 30 endpoint-uri REST (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), DTO-uri separate pentru Request/Response, statusuri HTTP semantice (`200`, `201`, `204`, `400`, `404`, `409`). |
 | **Lab 6 — Validation & Exception Handling** | Jakarta Validation pe toate DTO-urile + **2 adnotări custom** (`@ValidVin`, `@ValidDriverLicense`); `@RestControllerAdvice` (`GlobalExceptionHandler`) cu payload standard `ApiErrorResponse`. |
 | **Lab 7–8 — PostgreSQL, JPA & Hibernate** | 6 entități JPA cu `@GeneratedValue(strategy = GenerationType.IDENTITY)`, `@Enumerated(EnumType.STRING)`, toate cele 3 tipuri de relații (`@OneToOne`, `@OneToMany`/`@ManyToOne`, `@ManyToMany`), 6 repository-uri `JpaRepository`. |
 | **Lab 9 — Queries & Transactions** | Derived Query Methods, interogări **JPQL** (`@Query` + `@Param`), interogări **Native SQL** (`nativeQuery = true`), `@Modifying` + `@Transactional`, tranzacție atomică multi-write la vânzare + test de integrare cu verificare rollback. |

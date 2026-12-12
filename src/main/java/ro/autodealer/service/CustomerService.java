@@ -10,6 +10,7 @@ import ro.autodealer.mapper.DtoMapper;
 import ro.autodealer.model.Customer;
 import ro.autodealer.repository.CustomerRepository;
 import ro.autodealer.repository.SaleContractRepository;
+import ro.autodealer.repository.TestDriveRepository;
 
 import java.util.List;
 
@@ -18,11 +19,14 @@ public class CustomerService {
 
     private final CustomerRepository customerRepository;
     private final SaleContractRepository saleContractRepository;
+    private final TestDriveRepository testDriveRepository;
 
     public CustomerService(CustomerRepository customerRepository,
-                           SaleContractRepository saleContractRepository) {
+                           SaleContractRepository saleContractRepository,
+                           TestDriveRepository testDriveRepository) {
         this.customerRepository = customerRepository;
         this.saleContractRepository = saleContractRepository;
+        this.testDriveRepository = testDriveRepository;
     }
 
     @Transactional
@@ -94,6 +98,9 @@ public class CustomerService {
         Customer customer = findCustomerOrThrow(id);
         if (saleContractRepository.existsByCustomerId(id)) {
             throw new BusinessRuleException("Cannot delete customer because they have existing sale contracts");
+        }
+        if (testDriveRepository.existsByCustomerId(id)) {
+            throw new BusinessRuleException("Cannot delete customer because they have existing test drive records");
         }
         customerRepository.delete(customer);
     }

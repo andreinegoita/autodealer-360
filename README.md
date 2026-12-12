@@ -1,6 +1,6 @@
 # AutoDealer 360 — Automotive Showroom, Sales & Test Drive REST API
 
-> Academic Spring Boot Web Programming Project — clean layered architecture, 6 JPA entities with 7 relationships (`1:1`, `1:N`, `N:M`), custom Bean Validation annotations, Spring AOP audit logging, JPQL & Native SQL queries, atomic `@Transactional` workflows, OpenAPI 3 / Swagger UI, 58 automated tests, and Postman collection.
+> Academic Spring Boot Web Programming Project — clean layered architecture, 6 JPA entities with 7 relationships (`1:1`, `1:N`, `N:M`), custom Bean Validation annotations, Spring AOP audit logging, JPQL & Native SQL queries, atomic `@Transactional` workflows, OpenAPI 3 / Swagger UI, 60 automated tests, and Postman collection.
 
 ---
 
@@ -18,7 +18,7 @@
 - **Spring Boot 3.4.5** (Web MVC, Data JPA / Hibernate, Bean Validation, Spring AOP)
 - **PostgreSQL** (primary database) & **H2** (automated tests + optional instant demo profile)
 - **SpringDoc OpenAPI 3 / Swagger UI** (`/swagger-ui.html`, `/v3/api-docs`)
-- **JUnit 5, Mockito, MockMvc** (59 passing tests across services, controllers, validators, and end-to-end integration)
+- **JUnit 5, Mockito, MockMvc** (60 passing tests across services, controllers, validators, and end-to-end integration)
 
 ## Quick Start
 
